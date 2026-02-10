@@ -6812,6 +6812,69 @@
             text-align: right;
         }
 
+        .health-dashboard {
+            padding-top: 0.5rem;
+        }
+
+        .health-metric-panel {
+            flex: 1;
+            min-height: 220px;
+        }
+
+        .health-metric-summary {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 0.2rem 0.2rem 0.4rem 0.2rem;
+        }
+
+        .health-metric-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.2rem;
+            height: 120px;
+            padding: 0.2rem;
+        }
+
+        .health-metric-bar {
+            flex: 1;
+            min-height: 2px;
+            background: rgba(0, 188, 212, 0.55);
+            border-radius: 4px 4px 2px 2px;
+        }
+
+        .health-workouts-panel {
+            width: 100%;
+        }
+
+        .health-workouts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 0.4rem 0.2rem 0.2rem 0.2rem;
+        }
+
+        .health-workout-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.5rem 0.6rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .health-workout-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .health-workout-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
         /* Tracked chart colors (green for healthy direction) */
         .tracked-chart-line {
             fill: none;
@@ -8321,6 +8384,7 @@
         </div>
         <div class="header-right">
             <a href="/birthdays" class="nav-link me-link" data-page="birthdays">🎂 Birthdays</a>
+            <a href="/health" class="nav-link me-link" data-page="health">🩺 Health</a>
             <a href="/relationship" class="nav-link me-link">💕 Relationship</a>
             <a href="/family" class="nav-link me-link">👨‍👩‍👧 Family</a>
             <a href="/me" class="nav-link me-link">👤 Me</a>
@@ -9204,6 +9268,42 @@
                                 </div>
                             </div>
 
+                        </div>
+
+                        <!-- Health Dashboard (shown only for /health route) -->
+                        <div class="health-dashboard" id="healthDashboard" style="display: none;">
+                            <div class="me-widgets-row">
+                                <div class="overview-panel health-metric-panel">
+                                    <div class="overview-panel-header">
+                                        <span class="overview-panel-title">Steps</span>
+                                    </div>
+                                    <div class="health-metric-summary" id="healthStepsSummary"></div>
+                                    <div class="health-metric-chart" id="healthStepsChart"></div>
+                                </div>
+                                <div class="overview-panel health-metric-panel">
+                                    <div class="overview-panel-header">
+                                        <span class="overview-panel-title">Heart Rate</span>
+                                    </div>
+                                    <div class="health-metric-summary" id="healthHrSummary"></div>
+                                    <div class="health-metric-chart" id="healthHrChart"></div>
+                                </div>
+                                <div class="overview-panel health-metric-panel">
+                                    <div class="overview-panel-header">
+                                        <span class="overview-panel-title">Sleep</span>
+                                    </div>
+                                    <div class="health-metric-summary" id="healthSleepSummary"></div>
+                                    <div class="health-metric-chart" id="healthSleepChart"></div>
+                                </div>
+                            </div>
+
+                            <div class="me-widgets-row">
+                                <div class="overview-panel health-workouts-panel">
+                                    <div class="overview-panel-header">
+                                        <span class="overview-panel-title">Workouts</span>
+                                    </div>
+                                    <div class="health-workouts-list" id="healthWorkoutsList"></div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Two-column content grid (hidden for Me page) -->
@@ -10318,7 +10418,7 @@
         // ===============================
 
         // Parse URL to get person ID and tab
-        // Supports: /crm, /crm/{personId}, /crm/{personId}/{tab}, /me, /me/{tab}, /family, /relationship
+        // Supports: /crm, /crm/{personId}, /crm/{personId}/{tab}, /me, /me/{tab}, /family, /relationship, /health
         function parseUrl() {
             const path = window.location.pathname;
 
@@ -10332,6 +10432,7 @@
                     isFamily: false,
                     isRelationship: false,
                     isBirthdays: true,
+                    isHealth: false,
                     birthdayFilter: params.get('day'),
                 };
             }
@@ -10345,6 +10446,7 @@
                     isFamily: false,
                     isRelationship: true,
                     isBirthdays: false,
+                    isHealth: false,
                 };
             }
 
@@ -10357,6 +10459,20 @@
                     isFamily: true,
                     isRelationship: false,
                     isBirthdays: false,
+                    isHealth: false,
+                };
+            }
+
+            // Handle /health route
+            if (path === '/health' || path === '/health/') {
+                return {
+                    personId: null,
+                    tab: null,
+                    isMe: false,
+                    isFamily: false,
+                    isRelationship: false,
+                    isBirthdays: false,
+                    isHealth: true,
                 };
             }
 
@@ -10370,6 +10486,7 @@
                     isFamily: false,
                     isRelationship: false,
                     isBirthdays: false,
+                    isHealth: false,
                 };
             }
 
@@ -10382,6 +10499,7 @@
                     isFamily: true,
                     isRelationship: false,
                     isBirthdays: false,
+                    isHealth: false,
                 };
             }
 
@@ -10394,12 +10512,13 @@
                     isFamily: false,
                     isRelationship: true,
                     isBirthdays: false,
+                    isHealth: false,
                 };
             }
 
             // Handle /crm routes
             const match = path.match(/^\/crm(?:\/([^\/]+))?(?:\/([^\/]+))?/);
-            if (!match) return { personId: null, tab: null, isMe: false, isFamily: false, isRelationship: false, isBirthdays: false };
+            if (!match) return { personId: null, tab: null, isMe: false, isFamily: false, isRelationship: false, isBirthdays: false, isHealth: false };
 
             const personId = match[1] || null;
             return {
@@ -10409,6 +10528,7 @@
                 isFamily: false,
                 isRelationship: false,
                 isBirthdays: false,
+                isHealth: false,
             };
         }
 
@@ -10445,13 +10565,16 @@
             closeEdgePanel();
             closeNodePanel();
 
-            const { personId, tab, isFamily, isRelationship, isBirthdays, birthdayFilter } = parseUrl();
+            const { personId, tab, isFamily, isRelationship, isBirthdays, isHealth, birthdayFilter } = parseUrl();
             if (isBirthdays) {
                 // Show birthdays page
                 showBirthdaysPage(birthdayFilter);
             } else if (isRelationship) {
                 // Show relationship dashboard
                 showRelationshipDashboard();
+            } else if (isHealth) {
+                // Show health dashboard
+                showHealthDashboard();
             } else if (isFamily) {
                 // Show family dashboard
                 showFamilyDashboard();
@@ -10496,7 +10619,7 @@
             checkAndShowBirthdayToast();
 
             // Check URL early to show special dashboards immediately (don't wait for loadPeople)
-            const { personId, tab, isFamily, isRelationship, isBirthdays, birthdayFilter } = parseUrl();
+            const { personId, tab, isFamily, isRelationship, isBirthdays, isHealth, birthdayFilter } = parseUrl();
 
             // For birthdays page, show immediately (standalone page, no people list needed)
             if (isBirthdays) {
@@ -10510,6 +10633,12 @@
                 loadPeople();
                 loadStatistics();
                 await showRelationshipDashboard();
+                return;
+            }
+            if (isHealth) {
+                loadPeople();
+                loadStatistics();
+                await showHealthDashboard();
                 return;
             }
 
@@ -12986,6 +13115,8 @@
             document.getElementById('meDashboard').style.display = 'none';
             document.getElementById('meDashboard').classList.remove('visible');
             document.getElementById('personContentGrid').style.display = 'none';
+            document.getElementById('healthDashboard').style.display = 'none';
+            document.getElementById('healthDashboard').classList.remove('visible');
 
             // Hide the person-level hero stats (they're in tabOverview which stays visible)
             const personHeroStats = document.getElementById('heroStats');
@@ -13094,6 +13225,77 @@
 
             // Load time-bounded interaction data for heatmap/charts
             await loadFamilyInteractions();
+        }
+
+        // Show health dashboard
+        async function showHealthDashboard() {
+            // Hide birthdays page and show main container
+            document.getElementById('birthdaysPage').style.display = 'none';
+            document.getElementById('birthdaysPage').classList.remove('visible');
+            document.querySelector('.main-container').style.display = 'flex';
+
+            // Hide other views
+            document.getElementById('detailEmpty').style.display = 'none';
+            document.getElementById('detailContent').style.display = 'flex';
+            document.getElementById('meDashboard').style.display = 'none';
+            document.getElementById('meDashboard').classList.remove('visible');
+            document.getElementById('familyDashboard').style.display = 'none';
+            document.getElementById('familyDashboard').classList.remove('visible');
+            document.getElementById('relationshipDashboard').style.display = 'none';
+            document.getElementById('relationshipDashboard').classList.remove('visible');
+            document.getElementById('personContentGrid').style.display = 'none';
+
+            // Hide the person-level hero stats
+            const personHeroStats = document.getElementById('heroStats');
+            if (personHeroStats) personHeroStats.style.display = 'none';
+
+            // Hide family hero stats
+            const familyHeroStats = document.getElementById('familyHeroStats');
+            if (familyHeroStats) familyHeroStats.style.display = 'none';
+
+            // Show health dashboard
+            const healthDashboard = document.getElementById('healthDashboard');
+            healthDashboard.style.display = 'block';
+            healthDashboard.classList.add('visible');
+
+            // Show heatmap for general CRM view? Hide for health
+            const heatmapContainer = document.querySelector('.heatmap-container');
+            if (heatmapContainer) heatmapContainer.style.display = 'none';
+
+            // Hide source entities footer
+            const sourceEntitiesFooter = document.getElementById('sourceEntitiesFooter');
+            if (sourceEntitiesFooter) sourceEntitiesFooter.style.display = 'none';
+
+            // Customize header for health view
+            const detailAvatar = document.getElementById('detailAvatar');
+            const detailName = document.getElementById('detailName');
+            const detailCompany = document.getElementById('detailCompany');
+            const detailContactQuick = document.getElementById('detailContactQuick');
+            const detailTagsChips = document.getElementById('detailTagsChips');
+            if (detailAvatar) detailAvatar.textContent = '🩺';
+            if (detailName) detailName.textContent = 'Health Dashboard';
+            if (detailCompany) detailCompany.textContent = '';
+            if (detailContactQuick) detailContactQuick.innerHTML = '';
+            if (detailTagsChips) detailTagsChips.innerHTML = '';
+
+            // Hide header indicators for health view
+            const headerIndicators = document.querySelector('.header-indicators');
+            if (headerIndicators) {
+                if (originalHeaderIndicatorsHtml === null) {
+                    originalHeaderIndicatorsHtml = headerIndicators.innerHTML;
+                }
+                headerIndicators.style.display = 'none';
+            }
+
+            // Hide family selector container if visible
+            const familySelectorContainer = document.getElementById('familySelectorContainer');
+            if (familySelectorContainer) familySelectorContainer.style.display = 'none';
+
+            // Hide tabs for health view
+            const detailTabs = document.querySelector('.detail-tabs');
+            if (detailTabs) detailTabs.style.display = 'none';
+
+            await renderHealthDashboard();
         }
 
         // ============================================
@@ -13390,6 +13592,8 @@
             document.getElementById('meDashboard').classList.remove('visible');
             document.getElementById('familyDashboard').style.display = 'none';
             document.getElementById('familyDashboard').classList.remove('visible');
+            document.getElementById('healthDashboard').style.display = 'none';
+            document.getElementById('healthDashboard').classList.remove('visible');
             document.getElementById('personContentGrid').style.display = 'none';
 
             // Hide person-level hero stats
@@ -16313,6 +16517,87 @@
             } catch (error) {
                 console.error('Failed to load relationship alerts:', error);
                 container.innerHTML = '<div style="color: var(--text-muted); font-size: 0.8rem; padding: 0.8rem; text-align: center;">Failed to load alerts.</div>';
+            }
+        }
+
+        // Render Health Dashboard
+        async function renderHealthDashboard() {
+            const stepsSummary = document.getElementById('healthStepsSummary');
+            const hrSummary = document.getElementById('healthHrSummary');
+            const sleepSummary = document.getElementById('healthSleepSummary');
+            const stepsChart = document.getElementById('healthStepsChart');
+            const hrChart = document.getElementById('healthHrChart');
+            const sleepChart = document.getElementById('healthSleepChart');
+            const workoutsList = document.getElementById('healthWorkoutsList');
+
+            if (!stepsSummary || !hrSummary || !sleepSummary || !stepsChart || !hrChart || !sleepChart || !workoutsList) return;
+
+            const loadingHtml = '<div style=\"color: var(--text-muted); font-size: 0.8rem; padding: 0.8rem; text-align: center;\">Loading...</div>';
+            stepsSummary.innerHTML = loadingHtml;
+            hrSummary.innerHTML = loadingHtml;
+            sleepSummary.innerHTML = loadingHtml;
+            stepsChart.innerHTML = '';
+            hrChart.innerHTML = '';
+            sleepChart.innerHTML = '';
+            workoutsList.innerHTML = loadingHtml;
+
+            try {
+                const response = await fetch('/api/health/summary?days_back=30');
+                if (!response.ok) {
+                    throw new Error(`Health API error: ${response.status}`);
+                }
+                const data = await response.json();
+
+                function renderMetric(metric, summaryEl, chartEl, label) {
+                    if (!metric) {
+                        summaryEl.innerHTML = '<div style=\"color: var(--text-muted); font-size: 0.8rem; padding: 0.4rem;\">No data</div>';
+                        chartEl.innerHTML = '';
+                        return;
+                    }
+                    summaryEl.innerHTML = `${label}: ${metric.average || 0} avg • ${metric.total || 0} total`;
+
+                    const daily = metric.daily || [];
+                    if (daily.length === 0) {
+                        chartEl.innerHTML = '<div style=\"color: var(--text-muted); font-size: 0.8rem; padding: 0.6rem;\">No daily data</div>';
+                        return;
+                    }
+                    const maxVal = Math.max(...daily.map(d => d.value || 0), 0);
+                    chartEl.innerHTML = daily.map(d => {
+                        const height = maxVal > 0 ? Math.round((d.value / maxVal) * 100) : 0;
+                        return `<div class=\"health-metric-bar\" style=\"height:${height}%;\" title=\"${d.date}: ${d.value}\"></div>`;
+                    }).join('');
+                }
+
+                renderMetric(data.steps, stepsSummary, stepsChart, 'Avg/day');
+                renderMetric(data.heart_rate, hrSummary, hrChart, 'Avg bpm');
+                renderMetric(data.sleep, sleepSummary, sleepChart, 'Avg hours');
+
+                const workouts = data.workouts || [];
+                if (workouts.length === 0) {
+                    workoutsList.innerHTML = '<div style=\"color: var(--text-muted); font-size: 0.8rem; padding: 0.8rem; text-align: center;\">No workouts found.</div>';
+                } else {
+                    workoutsList.innerHTML = workouts.slice(0, 10).map(w => {
+                        const date = w.start_time ? new Date(w.start_time) : null;
+                        const dateStr = date ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+                        const duration = w.duration_minutes ? `${Math.round(w.duration_minutes)} min` : '—';
+                        const energy = w.energy_burned ? `${Math.round(w.energy_burned)} kcal` : '—';
+                        return `
+                            <div class=\"health-workout-item\">
+                                <div>
+                                    <div class=\"health-workout-name\">${escapeHtml(w.workout_type || 'Workout')}</div>
+                                    <div class=\"health-workout-meta\">${dateStr}</div>
+                                </div>
+                                <div class=\"health-workout-meta\">${duration} • ${energy}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Failed to load health summary:', error);
+                stepsSummary.innerHTML = '<div style=\"color: var(--text-muted); font-size: 0.8rem; padding: 0.4rem;\">Failed to load</div>';
+                hrSummary.innerHTML = '<div style=\"color: var(--text-muted); font-size: 0.8rem; padding: 0.4rem;\">Failed to load</div>';
+                sleepSummary.innerHTML = '<div style=\"color: var(--text-muted); font-size: 0.8rem; padding: 0.4rem;\">Failed to load</div>';
+                workoutsList.innerHTML = '<div style=\"color: var(--text-muted); font-size: 0.8rem; padding: 0.8rem; text-align: center;\">Failed to load</div>';
             }
         }
 

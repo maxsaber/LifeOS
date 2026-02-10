@@ -35,6 +35,7 @@ from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from api.routes import search, ask, calendar, gmail, drive, people, chat, briefings, admin, conversations, memories, imessage, crm, slack, digest, photos, anomalies
+from api.routes import health
 from config.settings import settings
 
 logger = logging.getLogger(__name__)
@@ -243,6 +244,7 @@ app.include_router(slack.router)
 app.include_router(digest.router)
 app.include_router(photos.router)
 app.include_router(anomalies.router)
+app.include_router(health.router)
 
 # Serve static files
 web_dir = Path(__file__).parent.parent / "web"
@@ -579,6 +581,24 @@ async def relationship_page():
 @app.get("/relationship/{path:path}")
 async def relationship_page_with_path(path: str):
     """Serve the CRM UI for Relationship sub-paths (client-side routing)."""
+    crm_path = Path(__file__).parent.parent / "web" / "crm.html"
+    if crm_path.exists():
+        return FileResponse(str(crm_path))
+    return {"message": "CRM page not found"}
+
+
+@app.get("/health")
+async def health_page():
+    """Serve the CRM UI for the Health dashboard."""
+    crm_path = Path(__file__).parent.parent / "web" / "crm.html"
+    if crm_path.exists():
+        return FileResponse(str(crm_path))
+    return {"message": "CRM page not found"}
+
+
+@app.get("/health/{path:path}")
+async def health_page_with_path(path: str):
+    """Serve the CRM UI for Health sub-paths (client-side routing)."""
     crm_path = Path(__file__).parent.parent / "web" / "crm.html"
     if crm_path.exists():
         return FileResponse(str(crm_path))

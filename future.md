@@ -9,8 +9,7 @@ Potential enhancements for LifeOS, organized by category.
 ### Relationship Health Alerts
 - "You haven't talked to [person] in 30 days" notifications
 - Configurable thresholds per Dunbar circle (inner circle = 7 days, etc.)
-- Weekly digest of relationships that need attention
-- Birthday reminders with suggested gift ideas based on extracted interests
+- Dashboard card for people I should contact soon.
 
 ### Smart Reminders
 - Surface relevant context before meetings automatically
@@ -18,7 +17,7 @@ Potential enhancements for LifeOS, organized by category.
 - Follow-up reminders for commitments extracted from conversations
 - Anniversary tracking (work anniversaries, relationship milestones)
 
-### Anomaly Detection
+### Anomaly Detection -- DONE
 - Unusual communication patterns ("You normally email X weekly, but it's been 3 weeks")
 - Sentiment drift alerts ("Conversations with X have become more negative")
 - Meeting overload warnings ("You have 8 hours of meetings tomorrow")
@@ -33,9 +32,8 @@ Potential enhancements for LifeOS, organized by category.
 - Focus time vs. fragmented time visualization
 - "Time with people" breakdown by relationship category
 
-### Communication Analytics
+### Communication Analytics - DONE
 - Response time patterns (how fast do you reply to different people?)
-- Preferred channels per person (email vs. text vs. Slack)
 - Peak communication hours
 - Sentiment trends over time per relationship
 
@@ -45,20 +43,9 @@ Potential enhancements for LifeOS, organized by category.
 - Bridge contacts (people who connect different clusters)
 - Network growth/contraction over time
 
-### Personal Trends
-- Topic frequency analysis (what are you writing about most?)
-- Mood patterns from journal entries
-- Goal progress tracking from vault notes
-- Writing patterns and productivity trends
-
 ---
 
 ## Enhanced Data Sources
-
-### Voice & Audio
-- Voice memo transcription and indexing
-- Phone call summaries (from transcription services)
-- Podcast notes linking to episodes discussed
 
 ### Location Context
 - Significant locations from Apple Maps/Google Timeline

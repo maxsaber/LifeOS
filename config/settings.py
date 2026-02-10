@@ -134,6 +134,38 @@ class Settings(BaseSettings):
         description="Path to Photos Library"
     )
 
+    # Fulcra Dynamics (Context) API
+    fulcra_api_base_url: str = Field(
+        default="",
+        alias="LIFEOS_FULCRA_API_BASE_URL",
+        description="Fulcra Life API base URL (e.g., https://api.fulcradynamics.com)"
+    )
+    fulcra_access_token: str = Field(
+        default="",
+        alias="LIFEOS_FULCRA_ACCESS_TOKEN",
+        description="Fulcra Life API access token (Bearer)"
+    )
+    fulcra_userid: str = Field(
+        default="",
+        alias="LIFEOS_FULCRA_USERID",
+        description="Fulcra UserID (JWT claim fulcradynamics.com/userid)"
+    )
+    fulcra_steps_metric: str = Field(
+        default="Step Count",
+        alias="LIFEOS_FULCRA_STEPS_METRIC",
+        description="Metric name for steps in Fulcra metrics catalog"
+    )
+    fulcra_hr_metric: str = Field(
+        default="Heart Rate",
+        alias="LIFEOS_FULCRA_HR_METRIC",
+        description="Metric name for heart rate in Fulcra metrics catalog"
+    )
+    fulcra_sleep_metric: str = Field(
+        default="Sleep Stage",
+        alias="LIFEOS_FULCRA_SLEEP_METRIC",
+        description="Metric name for sleep in Fulcra metrics catalog"
+    )
+
     # Current colleagues for Granola meeting note processing (comma-separated)
     current_colleagues_raw: str = Field(
         default="",
